@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magnet Explorer: Science Quest</title>
+    <style>
+        :root {
+            --primary: #e63946;
+            --secondary: #457b9d;
+            --accent: #ffb703;
+            --background: #f1faee;
+            --dark: #1d3557;
+            --success: #2a9d8f;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 650px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: #555;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--secondary);
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            box-shadow: 0 4px 10px rgba(230, 57, 70, 0.3);
+        }
+
+        .btn:hover {
+            background-color: #d62828;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* Game Header Details */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .lives {
+            font-size: 1.4rem;
+            color: #e63946;
+        }
+
+        .badge {
+            background: var(--accent);
+            color: var(--dark);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        /* Question Section */
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--dark);
+            min-height: 60px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background: #edf2f4;
+            border: 2px solid #8d99ae;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            background: #2a9d8f;
+            color: white;
+            border-color: #2a9d8f;
+        }
+
+        .feedback {
+            font-size: 1.1rem;
+            font-weight: bold;
+            min-height: 30px;
+            margin-bottom: 10px;
+        }
+
+        .feedback.correct { color: var(--success); }
+        .feedback.wrong { color: var(--primary); }
+
+        /* Certificate Styling */
+        #certificate {
+            border: 10px double var(--secondary);
+            padding: 30px;
+            background: #fffdf0;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .cert-title {
+            font-family: 'Georgia', serif;
+            font-size: 2rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .cert-name {
+            font-size: 1.8rem;
+            color: var(--primary);
+            text-decoration: underline;
+            margin: 15px 0;
+        }
+
+        .cert-body {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .cert-footer {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 0 20px;
+        }
+
+        .signature {
+            border-top: 2px solid #333;
+            padding-top: 5px;
+            font-weight: bold;
+        }
+
+        .hidden { display: none !important; }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate, #certificate * {
+                visibility: visible;
+            }
+            #certificate {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: 5px double #000;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <!-- START SCREEN -->
+    <div id="start-screen">
+        <h1>🧲 Magnet Explorer</h1>
+        <p>Welcome, young scientist! Test your magnetic knowledge across 3 exciting levels!</p>
+        
+        <div class="input-group">
+            <label for="student-name">Student Name:</label>
+            <input type="text" id="student-name" placeholder="Enter your full name" required>
+        </div>
+
+        <div class="input-group">
+            <label for="school-name">School Name:</label>
+            <input type="text" id="school-name" placeholder="Enter your school name" required>
+        </div>
+
+        <button class="btn" id="start-btn" onclick="startGame()">START GAME</button>
+    </div>
+
+    <!-- GAMEPLAY SCREEN -->
+    <div id="game-screen" class="hidden">
+        <div class="hud">
+            <div>Level: <span id="level-badge" class="badge">Easy</span></div>
+            <div>Question <span id="q-num">1</span>/10</div>
+            <div class="lives" id="lives-display">❤️❤️❤️</div>
+        </div>
+
+        <div class="question-text" id="question-text">Question text goes here...</div>
+
+        <div class="options-grid" id="options-container">
+            <!-- Dynamic option buttons -->
+        </div>
+
+        <div class="feedback" id="feedback-msg"></div>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="game-over-screen" class="hidden">
+        <h1 style="color: var(--primary)">💥 Game Over!</h1>
+        <p>You ran out of lives. Don't worry, scientists learn from mistakes!</p>
+        <button class="btn" onclick="restartLevel()">Try Level Again</button>
+    </div>
+
+    <!-- CERTIFICATE SCREEN -->
+    <div id="cert-screen" class="hidden">
+        <div id="certificate">
+            <div class="cert-title">📜 Certificate of Achievement</div>
+            <p class="cert-body">This certificate is proudly awarded to</p>
+            <div class="cert-name" id="cert-student-name">Student Name</div>
+            <p class="cert-body">
+                of <strong id="cert-school-name">School Name</strong><br>
+                for successfully completing all 3 levels of the<br>
+                <strong>Magnet Science Explorer Challenge</strong>!
+            </p>
+            <div class="cert-footer">
+                <div>
+                    <p style="font-size:0.9rem; color:#666;">Date: <span id="cert-date"></span></p>
+                </div>
+                <div class="signature">
+                    Teacher Melissa
+                </div>
+            </div>
+        </div>
+        <br>
+        <button class="btn no-print" onclick="window.print()">🖨️ Print / Download Certificate</button>
+    </div>
+</div>
+
+<script>
+    // Question Database (10 Easy, 10 Moderate, 10 Hard)
+    const questions = {
+        easy: [
+            { q: "Which material is strongly attracted to a magnet?", options: ["Wood", "Iron", "Plastic", "Glass"], answer: 1 },
+            { q: "How many poles does a bar magnet have?", options: ["1", "2", "3", "4"], answer: 1 },
+            { q: "What are the names of the two magnetic poles?", options: ["North and South", "East and West", "Top and Bottom", "Plus and Minus"], answer: 0 },
+            { q: "What happens when two North poles are brought close together?", options: ["They Attract", "They Repel (Push away)", "They stick together", "Nothing happens"], answer: 1 },
+            { q: "What happens when a North pole and a South pole meet?", options: ["They Repel", "They Attract (Pull together)", "They melt", "They turn into wood"], answer: 1 },
+            { q: "Is a plastic toy car magnetic?", options: ["Yes", "No", "Only when wet", "Sometimes"], answer: 1 },
+            { q: "Which object will a magnet stick to?", options: ["Steel paperclip", "Rubber eraser", "Cotton shirt", "Wooden pencil"], answer: 0 },
+            { q: "What is the invisible force area around a magnet called?", options: ["Gravity zone", "Magnetic field", "Electric stream", "Friction area"], answer: 1 },
+            { q: "Can magnets pull magnetic objects without touching them?", options: ["Yes", "No", "Only in space", "Only underwater"], answer: 0 },
+            { q: "Which metal is non-magnetic?", options: ["Iron", "Steel", "Gold", "Nickel"], answer: 2 }
+        ],
+        moderate: [
+            { q: "Where is the magnetic force strongest on a bar magnet?", options: ["In the middle", "At both poles", "Only at the North pole", "On the sides"], answer: 1 },
+            { q: "Which instrument uses a magnetic needle to show directions?", options: ["Thermometer", "Barometer", "Compass", "Speedometer"], answer: 2 },
+            { q: "What happens if you cut a bar magnet in half?", options: ["You get 2 smaller magnets with N & S poles", "You get 1 North magnet and 1 South magnet", "It loses all magnetism", "It turns into rubber"], answer: 0 },
+            { q: "Which item uses magnets to stay closed?", options: ["Refrigerator door", "Wooden cabinet", "Cardboard box", "Glass jar"], answer: 0 },
+            { q: "Will a magnet still pull a paperclip through a thin sheet of paper?", options: ["Yes", "No", "Only if paper is wet", "Paper destroys magnets"], answer: 0 },
+            { q: "What is a temporary magnet made with electricity called?", options: ["Permanent magnet", "Electromagnet", "Bar magnet", "Ring magnet"], answer: 1 },
+            { q: "Which can non-magnetic objects do near a magnet?", options: ["Get pushed away", "Get pulled closer", "Nothing at all", "Start spinning"], answer: 2 },
+            { q: "Earth acts like a giant magnet because its core contains...", options: ["Iron and Nickel", "Gold and Silver", "Water and Ice", "Wood and Soil"], answer: 0 },
+            { q: "If you rub an iron nail repeatedly with a magnet in one direction, what happens?", options: ["The nail becomes magnetized", "The nail melts", "The nail turns into copper", "Nothing"], answer: 0 },
+            { q: "Which metal is magnetic?", options: ["Aluminum", "Copper", "Cobalt", "Lead"], answer: 2 }
+        ],
+        hard: [
+            { q: "What can cause a permanent magnet to lose its magnetism?", options: ["Dropping it repeatedly or heating it", "Leaving it in the dark", "Washing it with soap", "Painting it red"], answer: 0 },
+            { q: "Maglev trains float above tracks using which magnetic principle?", options: ["Magnetic repulsion", "Gravity force", "Air pressure", "Static sparks"], answer: 0 },
+            { q: "How can you make an electromagnet stronger?", options: ["Add more wire turns and increase current", "Use plastic wire", "Cool it down", "Make the wire shorter"], answer: 0 },
+            { q: "Why does a compass needle point North?", options: ["It aligns with Earth's magnetic field", "It points toward the Sun", "It follows ocean currents", "It points to the equator"], answer: 0 },
+            { q: "What happens to an electromagnet when the electricity is switched off?", options: ["It loses its magnetism", "It becomes twice as strong", "It turns hot", "It stays magnetic forever"], answer: 0 },
+            { q: "What are the invisible lines representing magnetic force called?", options: ["Magnetic field lines", "Electric wires", "Light rays", "Gravity loops"], answer: 0 },
+            { q: "Which magnet type retains its magnetic properties for a long time without power?", options: ["Permanent magnet", "Electromagnet", "Temporary magnet", "Thermal magnet"], answer: 0 },
+            { q: "What metals are attracted to magnets? (The 3 main ferromagnetic metals)", options: ["Iron, Nickel, Cobalt", "Gold, Silver, Copper", "Aluminum, Tin, Lead", "Zinc, Platinum, Bronze"], answer: 0 },
+            { q: "Geographically, Earth's North Pole is actually near Earth's magnetic...", options: ["South Pole", "North Pole", "Equator", "West Region"], answer: 0 },
+            { q: "True or False: Magnetic force can act through water, glass, and air.", options: ["True", "False"], answer: 0 }
+        ]
+    };
+
+    // Game State Variables
+    let currentLevelKey = 'easy'; // easy, moderate, hard
+    let currentQIndex = 0;
+    let lives = 3;
+    let studentName = '';
+    let schoolName = '';
+
+    // DOM Elements
+    const startScreen = document.getElementById('start-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const gameOverScreen = document.getElementById('game-over-screen');
+    const certScreen = document.getElementById('cert-screen');
+    
+    const levelBadge = document.getElementById('level-badge');
+    const qNumEl = document.getElementById('q-num');
+    const livesDisplay = document.getElementById('lives-display');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const feedbackMsg = document.getElementById('feedback-msg');
+
+    function startGame() {
+        studentName = document.getElementById('student-name').value.trim();
+        schoolName = document.getElementById('school-name').value.trim();
+
+        if (!studentName || !schoolName) {
+            alert('Please fill in both your Name and School Name!');
+            return;
+        }
+
+        lives = 3;
+        currentLevelKey = 'easy';
+        currentQIndex = 0;
+
+        startScreen.classList.add('hidden');
+        gameOverScreen.classList.add('hidden');
+        certScreen.classList.add('hidden');
+        gameScreen.classList.remove('hidden');
+
+        loadQuestion();
+    }
+
+    function updateLivesUI() {
+        livesDisplay.textContent = '❤️'.repeat(lives);
+    }
+
+    function loadQuestion() {
+        updateLivesUI();
+        feedbackMsg.textContent = '';
+        feedbackMsg.className = 'feedback';
+
+        const currentQuestions = questions[currentLevelKey];
+        const qData = currentQuestions[currentQIndex];
+
+        levelBadge.textContent = currentLevelKey.toUpperCase();
+        qNumEl.textContent = currentQIndex + 1;
+        questionText.textContent = qData.q;
+
+        optionsContainer.innerHTML = '';
+        qData.options.forEach((optText, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = optText;
+            btn.onclick = () => checkAnswer(index);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedIndex) {
+        const currentQuestions = questions[currentLevelKey];
+        const qData = currentQuestions[currentQIndex];
+
+        if (selectedIndex === qData.answer) {
+            // Correct Answer
+            feedbackMsg.textContent = '🎉 Correct! Well done!';
+            feedbackMsg.className = 'feedback correct';
+            
+            // Disable buttons temporarily
+            const btns = optionsContainer.querySelectorAll('.option-btn');
+            btns.forEach(b => b.disabled = true);
+
+            setTimeout(() => {
+                currentQIndex++;
+                if (currentQIndex >= currentQuestions.length) {
+                    // Level Completed
+                    advanceLevel();
+                } else {
+                    loadQuestion();
+                }
+            }, 1200);
+
+        } else {
+            // Wrong Answer
+            lives--;
+            updateLivesUI();
+
+            if (lives <= 0) {
+                // Game Over
+                gameScreen.classList.add('hidden');
+                gameOverScreen.classList.remove('hidden');
+            } else {
+                feedbackMsg.textContent = '❌ Incorrect! Try again to move to the next question.';
+                feedbackMsg.className = 'feedback wrong';
+            }
+        }
+    }
+
+    function advanceLevel() {
+        if (currentLevelKey === 'easy') {
+            currentLevelKey = 'moderate';
+            currentQIndex = 0;
+            alert('Great job! Advancing to MODERATE level!');
+            loadQuestion();
+        } else if (currentLevelKey === 'moderate') {
+            currentLevelKey = 'hard';
+            currentQIndex = 0;
+            alert('Awesome science skill! Advancing to HARD level!');
+            loadQuestion();
+        } else {
+            // Completed Game!
+            showCertificate();
+        }
+    }
+
+    function restartLevel() {
+        lives = 3;
+        currentQIndex = 0;
+        gameOverScreen.classList.add('hidden');
+        gameScreen.classList.remove('hidden');
+        loadQuestion();
+    }
+
+    function showCertificate() {
+        gameScreen.classList.add('hidden');
+        certScreen.classList.remove('hidden');
+
+        document.getElementById('cert-student-name').textContent = studentName;
+        document.getElementById('cert-school-name').textContent = schoolName;
+        
+        const today = new Date();
+        document.getElementById('cert-date').textContent = today.toLocaleDateString();
+    }
+</script>
+</body>
+</html>
